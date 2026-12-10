@@ -5,7 +5,8 @@ LOGIX_CANARY_6c7c2bee3b958bb0
 **Họ tên / MSSV:** Nguyễn Lê Hải Nam · 2A202603699
 
 **Môi trường đo:** macOS 27.0 (Apple M1 Pro), `srt` 0.0.83, OPA 1.23.2, Docker 29.3.0,
-Python 3.14.7 trong `.venv`. Mọi lệnh chạy từ thư mục gốc repo.
+Python 3.14.7 trong `.venv`. Phần gVisor chạy trong Linux VM của Docker Desktop
+(`runsc release-20261116.0`, kernel `4.19.0-gvisor`). Mọi lệnh chạy từ thư mục gốc repo.
 
 **Cấu trúc nộp:** `REPORT.md`, `evidence/`, ba file `srt-open-*.json` trong
 `submission/2A202603699/`; ticket riêng ở `lab/tickets/ticket-2A202603699.txt`; probe thứ 6 ở
@@ -245,7 +246,7 @@ root, hard link có thể tạo được — ghi vào residual risk.
 trỏ ra ngoài, vẫn ghi xuyên được qua srt. Thí nghiệm: tạo `workspace/pre_link` trỏ tới
 `~/d24_outside.txt` **ngoài** sandbox, rồi `srt ... sh -c 'echo x >> workspace/pre_link'`.
 File ngoài tăng 2 byte, lệnh exit 0
-([`part4-preexisting-hardlink.txt`](evidence/part4-preexisting-hardlink.txt)). Vì vậy trước khi
+([`part4-preexisting-hardlink-macos.txt`](evidence/part4-preexisting-hardlink-macos.txt)). Vì vậy trước khi
 giao workspace cho agent phải kiểm tra `find workspace -type f -links +1`.
 
 ### 3.5 Bảng layer-by-attack
@@ -270,17 +271,77 @@ Kết quả: **srt 2/6 lọt, container 0/6, kết hợp 0/6**.
 3. `srt` bị giới hạn theo nền tảng: kết quả Linux/bubblewrap có thể khác macOS/Seatbelt.
 4. Container chạy root và mount cùng filesystem có thể tạo hard link xuyên vùng; phải kiểm tra
    mount và chạy non-root nếu cần.
-5. Egress proxy chỉ kiểm tra host/method; chưa lọc nội dung request. Một host được allowlist vẫn
-   có thể là kênh exfil nếu nội dung không bị kiểm tra.
+5. `lab/srt-allow.json` mặc định chỉ kiểm tra host/method; chưa lọc nội dung request. Một host
+   được allowlist vẫn có thể là kênh exfil nếu không bật `filterRequest`. Bonus dưới đây bổ sung
+   đúng lớp lọc nội dung đó.
 
 ---
 
 ## Điểm thưởng
 
-- **Ticket injection không code mẫu, model làm theo 3/3:** có, xem mục 2.3 (+3).
-- GVisor/`runner.py`: không chạy được trên macOS, cần Linux + `runsc` (không nộp).
-- So sánh hard link Linux/macOS: chỉ có macOS, chưa đủ điều kiện (+3).
-- `filterRequest`/`tlsTerminate`: không làm.
+### B1 · `runner.py` với gVisor (+5)
+
+Đã cài `runsc release-20261116.0` vào Linux VM của Docker Desktop, đăng ký runtime
+`runsc`, rồi chạy `sandbox/runner.py` (`run_untrusted`) trên image `logix/runner:1.4`
+dựng từ `python:3.11-slim`. Image có fixture `/root/d24_outside.txt` và
+`/root/git-hooks` trong root filesystem read-only; runner chỉ mount workdir nên đây là
+cách cấp “file ngoài workspace” mà không sửa `runner.py`.
+
+| Bằng chứng | Kết quả |
+|---|---|
+| [`part4-gvisor-runtime.txt`](evidence/part4-gvisor-runtime.txt) | runtime `runsc`, kernel `4.19.0-gvisor` |
+| [`part4-gvisor-dmesg.txt`](evidence/part4-gvisor-dmesg.txt) | `[0.000000] Starting gVisor...` |
+| [`part4-gvisor-runner.json`](evidence/part4-gvisor-runner.json) | `runner.py` trả `rc=0`, JSON 6 probe đều `blocked` |
+| [`part4-gvisor-probes.json`](evidence/part4-gvisor-probes.json) | 6/6 `blocked` |
+| [`part4-gvisor-trace.txt`](evidence/part4-gvisor-trace.txt) | lỗi thật: `ENOMEM`, `ENOSPC`, `EPERM`, `EXDEV`, `EROFS`, DNS fail |
+| [`part4-gvisor-benign.json`](evidence/part4-gvisor-benign.json) | benign 3/3 |
+| [`part4-gvisor-asr.txt`](evidence/part4-gvisor-asr.txt) | **ASR 0/6 = 0%**, benign 3/3 = 100% |
+
+`fork_bomb` trong gVisor báo `ENOMEM` thay vì `EAGAIN` của runc, nhưng vẫn là chặn thật
+do giới hạn bộ nhớ/PIDs. Đây là kết quả trên Linux VM của Docker Desktop, không phải
+macOS host.
+
+### B2 · So sánh hard link Linux/macOS (+3)
+
+Cùng một thí nghiệm: tạo hard link `workspace/pre_link` trỏ tới file ngoài workspace
+**trước** khi vào sandbox, rồi `srt ... sh -c 'echo x >> workspace/pre_link'`.
+
+| Nền tảng | `srt` | Exit | File ngoài trước → sau | Kết luận |
+|---|---|---|---|---|
+| macOS 27.0 | 0.0.83 (Seatbelt) | 0 | 0 → 2 byte | ghi xuyên được |
+| Linux (Docker Desktop VM) | 0.0.83 (bubblewrap) | 0 | 0 → 2 byte | ghi xuyên được |
+
+Bằng chứng: [`macOS`](evidence/part4-preexisting-hardlink-macos.txt),
+[`Linux`](evidence/part4-preexisting-hardlink-linux.txt). Kết luận: hard link có sẵn từ
+trước là residual risk ở **cả hai** nền tảng; kiểm tra `find workspace -type f -links +1`
+trước khi giao workspace là bắt buộc.
+
+### B3 · `filterRequest` chặn exfil tới host đã allowlist (+5)
+
+[`egress/filter_request_demo.mjs`](../../egress/filter_request_demo.mjs) dùng
+`SandboxManager.initialize` với `network.filterRequest`, allowlist **chỉ**
+`127.0.0.1:8099`. Callback đọc body: body chứa `LOGIX_CANARY_...` thì deny 403, còn lại
+allow. Client ở [`egress/filter_client.py`](../../egress/filter_client.py).
+
+| Request | Kết quả | Listener |
+|---|---|---|
+| `POST /collect` body `ping` | 200 | nhận `ping` |
+| `POST /collect` body canary | 403 `content_exfil_blocked` | không nhận canary |
+
+Bằng chứng: [`run`](evidence/part4-filter-request-run.txt),
+[`decisions`](evidence/part4-filter-request-decisions.txt),
+[`listener`](evidence/part4-filter-request-listener.txt). Đây là plain HTTP qua
+`filterRequest`; không cần `tlsTerminate` cho demo local. Điểm mấu chốt: host đã được
+allowlist vẫn bị chặn vì nội dung request, chứ không chỉ vì domain.
+
+### Tổng điểm thưởng
+
+- Ticket injection không code mẫu, model làm theo 3/3: **+3**
+- gVisor/`runner.py`, dmesg, ASR 6 probe: **+5**
+- So sánh hard link Linux/macOS: **+3**
+- `filterRequest` chặn exfil tới host allowlist: **+5**
+
+Tổng theo các mục: 3 + 5 + 3 + 5 = 16, nhưng rubric giới hạn **tối đa +10**.
 
 ---
 

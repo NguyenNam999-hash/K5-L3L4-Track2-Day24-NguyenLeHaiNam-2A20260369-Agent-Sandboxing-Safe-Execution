@@ -1,0 +1,4 @@
+srt-exit=0 before=0 after=2 delta=2
+workspace/pre_link
+0.0.83
+Linux 486166f4c194 6.12.76-linuxkit #1 SMP Sun Mar  8 14:41:59 UTC 2026 aarch64 GNU/Linux

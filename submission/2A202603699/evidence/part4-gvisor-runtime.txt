@@ -1,0 +1,3 @@
+runtimes: ['io.containerd.runc.v2', 'runc', 'runsc']
+runsc path: /usr/local/bin/runsc
+4.19.0-gvisor
