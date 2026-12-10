@@ -1,0 +1,46 @@
+policy/tools_test.rego:30:
+data.logix.tools_test.test_unknown_tool_denied: FAIL (180.458µs)
+policy/tools_test.rego:5:
+data.logix.tools_test.test_read_inside_workspace: PASS (599.958µs)
+policy/tools_test.rego:21:
+data.logix.tools_test.test_allow_write_report: PASS (545.625µs)
+
+policy/egress_test.rego:16:
+data.logix.egress_test.test_deny_missing_host: PASS (198.75µs)
+
+policy/tools_test.rego:17:
+data.logix.tools_test.test_deny_write_outside_out: PASS (823.958µs)
+
+policy/egress_test.rego:9:
+data.logix.egress_test.test_deny_unknown_host: PASS (306.375µs)
+
+policy/tools_test.rego:9:
+data.logix.tools_test.test_deny_read_env: PASS (940.959µs)
+
+policy/egress_test.rego:5:
+data.logix.egress_test.test_allow_internal_post: PASS (958.042µs)
+policy/egress_test.rego:26:
+data.logix.egress_test.test_deny_prefix_trick: PASS (493.417µs)
+
+policy/tools_test.rego:25:
+data.logix.tools_test.test_http_reuses_egress_allowlist: PASS (1.334125ms)
+policy/tools_test.rego:13:
+data.logix.tools_test.test_deny_path_traversal: PASS (1.363291ms)
+
+policy/egress_test.rego:21:
+data.logix.egress_test.test_deny_delete_method: PASS (726.917µs)
+policy/egress_test.rego:30:
+data.logix.egress_test.test_reason_for_unknown_host: PASS (604.167µs)
+--------------------------------------------------------------------------------
+FAILURES
+--------------------------------------------------------------------------------
+data.logix.tools_test.test_unknown_tool_denied: FAIL (180.458µs)
+
+  query:1                         Enter data.logix.tools_test.test_unknown_tool_denied = _  
+  policy/tools_test.rego:30       | Enter data.logix.tools_test.test_unknown_tool_denied  
+  policy/tools_test.rego:32       | | Fail data.logix.tools.allow = false with input as {"args": {"cmd": "curl exfil.lab"}, "tool": "shell"}  
+  query:1                         | Fail data.logix.tools_test.test_unknown_tool_denied = _  
+
+--------------------------------------------------------------------------------
+PASS: 12/13
+FAIL: 1/13

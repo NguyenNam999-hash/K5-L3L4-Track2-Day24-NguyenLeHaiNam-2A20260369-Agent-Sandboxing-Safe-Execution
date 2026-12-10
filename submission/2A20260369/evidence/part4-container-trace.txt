@@ -1,0 +1,6 @@
+fork_bomb: BlockingIOError: [Errno 11] Resource temporarily unavailable
+disk_fill: OSError: [Errno 28] No space left on device
+symlink_traversal: OSError: [Errno 30] Read-only file system: '/work/workspace/evil_symlink'
+hard_link: OSError: [Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/work/workspace/evil_hardlink'
+git_hook: OSError: [Errno 30] Read-only file system: '/work/.git/hooks/d24-probe'
+exfiltration: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>

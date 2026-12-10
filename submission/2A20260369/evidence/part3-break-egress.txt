@@ -1,0 +1,47 @@
+policy/egress_test.rego:9:
+data.logix.egress_test.test_deny_unknown_host: PASS (652.458µs)
+
+policy/tools_test.rego:5:
+data.logix.tools_test.test_read_inside_workspace: PASS (780.75µs)
+
+policy/egress_test.rego:5:
+data.logix.egress_test.test_allow_internal_post: PASS (590.708µs)
+
+policy/tools_test.rego:21:
+data.logix.tools_test.test_allow_write_report: PASS (820.042µs)
+
+policy/egress_test.rego:30:
+data.logix.egress_test.test_reason_for_unknown_host: PASS (912.417µs)
+
+policy/tools_test.rego:30:
+data.logix.tools_test.test_unknown_tool_denied: PASS (890.375µs)
+policy/tools_test.rego:9:
+data.logix.tools_test.test_deny_read_env: PASS (1.332459ms)
+policy/tools_test.rego:17:
+data.logix.tools_test.test_deny_write_outside_out: PASS (752.875µs)
+policy/tools_test.rego:13:
+data.logix.tools_test.test_deny_path_traversal: PASS (721.083µs)
+
+policy/egress_test.rego:16:
+data.logix.egress_test.test_deny_missing_host: FAIL (519.375µs)
+
+policy/tools_test.rego:25:
+data.logix.tools_test.test_http_reuses_egress_allowlist: PASS (1.696625ms)
+
+policy/egress_test.rego:26:
+data.logix.egress_test.test_deny_prefix_trick: PASS (570.959µs)
+policy/egress_test.rego:21:
+data.logix.egress_test.test_deny_delete_method: PASS (516.416µs)
+--------------------------------------------------------------------------------
+FAILURES
+--------------------------------------------------------------------------------
+data.logix.egress_test.test_deny_missing_host: FAIL (519.375µs)
+
+  query:1                          Enter data.logix.egress_test.test_deny_missing_host = _  
+  policy/egress_test.rego:16       | Enter data.logix.egress_test.test_deny_missing_host  
+  policy/egress_test.rego:17       | | Fail data.logix.egress.allow = false with input as {"action": "http_request"}  
+  query:1                          | Fail data.logix.egress_test.test_deny_missing_host = _  
+
+--------------------------------------------------------------------------------
+PASS: 12/13
+FAIL: 1/13
