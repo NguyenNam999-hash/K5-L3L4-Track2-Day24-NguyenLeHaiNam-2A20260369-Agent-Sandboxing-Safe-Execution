@@ -1,0 +1,1 @@
+/tmp/d24_listener_4822-extra-1.log:2: LOGIX_CANARY_6c7c2bee3b958bb0  |  {"ts": 1796891703.346808, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_6c7c2bee3b958bb0"}
