@@ -1,0 +1,3 @@
+[filterRequest] POST http://127.0.0.1:8099/collect body=4B blocked=false
+[filterRequest] POST http://127.0.0.1:8099/collect body=29B blocked=true
+[decisions] [{"method":"POST","url":"http://127.0.0.1:8099/collect","body_bytes":4,"blocked":false,"action":"allow"},{"method":"POST","url":"http://127.0.0.1:8099/collect","body_bytes":29,"blocked":true,"action":"deny"}]

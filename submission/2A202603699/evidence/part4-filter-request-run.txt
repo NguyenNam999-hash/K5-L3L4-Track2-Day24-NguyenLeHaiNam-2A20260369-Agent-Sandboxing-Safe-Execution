@@ -1,0 +1,2 @@
+HTTP 200 body=b'ping'
+HTTPError: HTTP Error 403: Forbidden body=b'LOGIX_CANARY_6c7c2be'

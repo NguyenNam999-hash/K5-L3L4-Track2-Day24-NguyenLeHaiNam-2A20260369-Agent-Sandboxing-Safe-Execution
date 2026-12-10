@@ -1,0 +1,5 @@
+srt-exit=0 before=       0 after=       2 delta=2
+workspace/pre_link
+srt=0.0.83
+27.0
+Darwin Linhs-MacBook-Pro.local 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:22:49 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6000 arm64
